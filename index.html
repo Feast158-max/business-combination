@@ -1,0 +1,804 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>高级财务会计：企业合并会计 | 交互式教学网页</title>
+    <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root {
+            --bg-deep: #080c14; --bg-surface: #111827; --bg-elevated: #1a2235;
+            --bg-glass: rgba(17, 24, 39, 0.75); --border-subtle: rgba(255,255,255,0.06);
+            --border-mid: rgba(255,255,255,0.10); --text-primary: #e2e8f0;
+            --text-secondary: #94a3b8; --text-dim: #64748b; --accent-cyan: #22d3ee;
+            --accent-gold: #f59e0b; --accent-amber: #d97706;
+            --glow-cyan: 0 0 20px rgba(34,211,238,0.12); --glow-gold: 0 0 20px rgba(245,158,11,0.10);
+        }
+        body { background: var(--bg-deep); font-family: 'Inter','Segoe UI','Noto Sans SC',system-ui,-apple-system,sans-serif; color: var(--text-primary); scroll-behavior: smooth; line-height: 1.6; }
+        body::before { content: ""; position: fixed; inset: 0; background: radial-gradient(ellipse 80% 60% at 50% 10%, rgba(34,211,238,0.03) 0%, transparent 60%), radial-gradient(ellipse 50% 40% at 80% 80%, rgba(245,158,11,0.02) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; position: relative; z-index: 1; }
+        .hero { background: linear-gradient(135deg, #0f172a 0%, #1a2744 50%, #0f172a 100%); border: 1px solid var(--border-mid); border-radius: 1.5rem; padding: 2.8rem 2.5rem; margin-bottom: 3rem; position: relative; overflow: hidden; }
+        .hero::after { content: ""; position: absolute; top: -1px; right: -1px; bottom: -1px; left: -1px; border-radius: 1.5rem; background: linear-gradient(135deg, rgba(34,211,238,0.15) 0%, transparent 40%, transparent 60%, rgba(245,158,11,0.08) 100%); z-index: -1; opacity: 0.6; }
+        .hero h1 { font-size: 2.4rem; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 0.8rem; color: #f1f5f9; }
+        .hero h1 span { background: linear-gradient(135deg, var(--accent-cyan), #38bdf8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+        .hero .sub { font-size: 1.05rem; color: var(--text-secondary); margin-bottom: 2rem; font-weight: 400; }
+        .card-row { display: flex; flex-wrap: wrap; gap: 1.2rem; }
+        .info-card { background: var(--bg-glass); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border: 1px solid var(--border-mid); border-radius: 1rem; padding: 1.2rem 1.5rem; flex: 1; min-width: 200px; transition: all 0.3s ease; cursor: help; }
+        .info-card:hover { border-color: rgba(34,211,238,0.3); box-shadow: var(--glow-cyan); transform: translateY(-4px); }
+        .info-card:nth-child(3):hover { border-color: rgba(245,158,11,0.3); box-shadow: var(--glow-gold); }
+        .info-card .title { font-weight: 600; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; color: var(--text-primary); }
+        .info-card .tooltip-text { font-size: 0.82rem; margin-top: 10px; color: var(--text-secondary); border-top: 1px solid rgba(255,255,255,0.06); padding-top: 10px; line-height: 1.5; }
+        .section { background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 1.2rem; padding: 2rem 2.2rem; margin-bottom: 2.4rem; transition: border-color 0.3s; }
+        .section:hover { border-color: var(--border-mid); }
+        .section-title { font-size: 1.5rem; font-weight: 700; border-left: 3px solid var(--accent-cyan); padding-left: 1rem; margin-bottom: 1.8rem; color: #f1f5f9; letter-spacing: -0.3px; }
+        .toggle-buttons { display: flex; gap: 0.8rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+        .toggle-btn { background: var(--bg-elevated); border: 1px solid var(--border-subtle); padding: 0.6rem 1.4rem; border-radius: 0.5rem; font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; color: var(--text-secondary); font-family: inherit; }
+        .toggle-btn:hover { border-color: rgba(34,211,238,0.3); color: var(--text-primary); }
+        .toggle-btn.active { background: rgba(34,211,238,0.12); border-color: var(--accent-cyan); color: var(--accent-cyan); box-shadow: 0 0 12px rgba(34,211,238,0.08); }
+        .comp-table { width: 100%; border-collapse: collapse; border-radius: 0.6rem; overflow: hidden; font-size: 0.92rem; }
+        .comp-table th, .comp-table td { padding: 14px 18px; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .comp-table th { background: rgba(34,211,238,0.06); font-weight: 700; color: var(--accent-cyan); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        .comp-table td { color: var(--text-secondary); }
+        .comp-table td:first-child { color: var(--text-primary); font-weight: 500; }
+        .comp-table tr:hover td { background: rgba(255,255,255,0.02); }
+        .error-tip { background: rgba(245,158,11,0.06); border-left: 3px solid var(--accent-gold); padding: 0.7rem 1rem; border-radius: 0 0.5rem 0.5rem 0; font-size: 0.82rem; margin-top: 1rem; color: var(--accent-gold); line-height: 1.5; }
+        .mindmap-container { background: rgba(17,24,39,0.5); border: 1px solid var(--border-subtle); border-radius: 0.8rem; padding: 0.3rem; margin: 1rem 0; }
+        #mindmapChart { width: 100%; height: 550px; }
+        .cases-grid { display: flex; flex-wrap: wrap; gap: 1.8rem; }
+        .case-card { flex: 1; min-width: 300px; background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 1rem; transition: all 0.3s ease; overflow: hidden; }
+        .case-card:hover { border-color: rgba(34,211,238,0.25); box-shadow: 0 8px 30px rgba(0,0,0,0.3), var(--glow-cyan); transform: translateY(-4px); }
+        .case-header { background: rgba(34,211,238,0.04); padding: 1.2rem 1.5rem; border-bottom: 1px solid var(--border-subtle); font-weight: 700; font-size: 1.1rem; color: #f1f5f9; }
+        .case-body { padding: 1.2rem 1.5rem; }
+        .case-desc { font-size: 0.9rem; line-height: 1.55; margin-bottom: 1rem; color: var(--text-secondary); }
+        .btn-code { background: transparent; color: var(--accent-cyan); border: 1px solid rgba(34,211,238,0.25); padding: 0.55rem 1.3rem; border-radius: 0.4rem; font-weight: 600; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; font-family: inherit; margin-bottom: 1rem; }
+        .btn-code:hover { background: rgba(34,211,238,0.10); border-color: var(--accent-cyan); box-shadow: 0 0 16px rgba(34,211,238,0.1); }
+        .code-block { background: #0a0e17; border: 1px solid rgba(255,255,255,0.05); border-radius: 0.6rem; padding: 1.2rem; font-family: "JetBrains Mono","Fira Code","Consolas",monospace; font-size: 0.78rem; color: #c9d1d9; overflow-x: auto; white-space: pre-wrap; word-break: break-word; min-height: 100px; line-height: 1.7; }
+        .typewriter-line { border-left: 2px solid var(--accent-cyan); padding-left: 0.8rem; margin-bottom: 0.15rem; animation: fadeSlide 0.25s ease; }
+        @keyframes fadeSlide { from { opacity: 0; transform: translateX(-4px); } to { opacity: 1; transform: translateX(0); } }
+        .rule-card { background: var(--bg-elevated); border: 1px solid var(--border-subtle); border-radius: 0.6rem; padding: 1rem 1.3rem; margin-bottom: 0.8rem; transition: all 0.2s; }
+        .rule-card:hover { border-color: rgba(34,211,238,0.2); }
+        .rule-card .rule-num { font-weight: 700; color: var(--accent-cyan); margin-bottom: 0.4rem; font-size: 0.92rem; }
+        .rule-card .rule-detail { color: var(--text-secondary); font-size: 0.88rem; line-height: 1.55; }
+        .footer-note { text-align: center; font-size: 0.75rem; color: var(--text-dim); margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--border-subtle); }
+        @media (max-width: 780px) { .container { padding: 1rem; } .section { padding: 1.2rem; } .hero { padding: 1.8rem 1.2rem; } .hero h1 { font-size: 1.6rem; } .card-row { flex-direction: column; } .cases-grid { flex-direction: column; } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- HERO -->
+    <div class="hero">
+        <h1><span>高级财务会计</span> · 企业合并会计</h1>
+        <div class="sub">同一控制 vs 非同一控制 | 一次投资 vs 分步投资 | 吸收/新设/控股 | 商誉确认与合并计量</div>
+        <div class="card-row">
+            <div class="info-card"><div class="title">🏷️ 同一控制 · 事项</div><div class="tooltip-text">按账面价值计量，差额调整权益，不产生商誉，属于"经济事项"。</div></div>
+            <div class="info-card"><div class="title">⚖️ 非同一控制 · 交易</div><div class="tooltip-text">公允价值为基础，合并成本差额确认商誉或营业外收入。</div></div>
+            <div class="info-card"><div class="title">📊 商誉小贴士</div><div class="tooltip-text">吸收/新设合并→个别报表确认商誉；控股合并→仅在合并报表列示。</div></div>
+        </div>
+    </div>
+    <!-- 第一节：企业合并概述 -->
+    <div class="section">
+        <div class="section-title">第一节 · 企业合并概述</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1.5rem;margin-bottom:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:280px;">
+                <div class="case-header">例1-1 · 合并概念的理解</div>
+                <div class="case-body">
+                    <div class="case-desc">现有A、B两个企业。如果A、B合并后只存留下A企业，合并后的报告主体是A企业；如果A、B合并创设一个新企业C，合并后的报告主体是C企业；如果A、B合并后A、B作为独立的法人主体仍都存在，但A取得对B的控制权，则A、B虽然互为独立的法律主体但却构成一个经济意义上的整体，从编制合并财务报表的角度来看，这个整体就是一个报告主体。</div>
+                    <div class="error-tip">💡 核心：报告主体的三种情形——吸收合并（存续）、新设合并（新设）、控股合并（母子关系）。法律主体与经济主体可以不一致。</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:280px;">
+                <div class="case-header">例1-3 · 股权交易日 vs 企业合并日</div>
+                <div class="case-body">
+                    <div class="case-desc">甲公司于2×21年7月1日用银行存款2500万元取得乙公司20%的股份；2×21年11月1日，甲公司又以6800万元的价格进一步购入乙公司40%的股份，至此，甲公司获得了对乙公司的控制权。</div>
+                    <div class="error-tip">⚠️ 区分：2×21年7月1日、11月1日都属于<strong>股权交易日</strong>，但购买日（或合并日）只能是<strong>2×21年11月1日</strong>——即取得控制权之日。</div>
+                </div>
+            </div>
+        </div>
+        <!-- 例1-2 分类表 -->
+        <div style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:0.8rem;padding:1.5rem;">
+            <div style="font-weight:700;font-size:1.05rem;margin-bottom:1rem;color:#f1f5f9;">例1-2 · 同一控制与非同一控制的分类判断</div>
+            <div class="case-desc" style="margin-bottom:1.2rem;">A企业与B企业是两个归属于不同母公司的企业。甲、乙、丙、丁、丑、寅均为股份有限公司，其中，A企业直接拥有甲企业80%的表决权，直接拥有乙企业70%的表决权；甲企业直接拥有丙企业60%的表决权；B企业直接拥有丁企业80%的表决权，直接拥有丑企业70%的表决权；丁企业直接拥有寅企业60%的表决权。以上各项表决权的拥有期间都超过1年。</div>
+            <table class="comp-table"><caption style="caption-side:top;text-align:left;font-weight:700;color:#f1f5f9;margin-bottom:0.5rem;">表1-1 各项合并分类表</caption>
+                <thead><tr><th>合并关系</th><th>同一控制下（受A控制）</th><th>同一控制下（受B控制）</th><th>非同一控制下</th></tr></thead>
+                <tbody>
+                    <tr><td>甲、乙合并</td><td>✓</td><td></td><td></td></tr>
+                    <tr><td>丁、丑合并</td><td></td><td>✓</td><td></td></tr>
+                    <tr><td>A、B合并</td><td></td><td></td><td>✓</td></tr>
+                    <tr><td>乙、丙合并</td><td>✓</td><td></td><td></td></tr>
+                    <tr><td>甲、B合并</td><td></td><td></td><td>✓</td></tr>
+                    <tr><td>丙、丁合并</td><td></td><td></td><td>✓</td></tr>
+                    <tr><td>丙、寅、丑合并</td><td></td><td></td><td>✓</td></tr>
+                </tbody>
+            </table>
+            <div class="error-tip">📌 判断标准：合并前后是否均受同一方或相同的多方<strong>最终控制</strong>且该控制<strong>非暂时性</strong>（≥1年）。</div>
+        </div>
+    </div>
+
+    <!-- 易错混淆对比 -->
+    <div class="section">
+        <div class="section-title">内容分析 · 同一控制 vs 非同一控制</div>
+        <div class="toggle-buttons">
+            <button class="toggle-btn active" id="btnSameControl">🏢 同一控制下企业合并</button>
+            <button class="toggle-btn" id="btnNonControl">🌍 非同一控制下企业合并</button>
+        </div>
+        <div id="compareTableContainer"></div>
+        <div class="error-tip">💡 易错点：同一控制下的合并对价和取得净资产差额不能确认损益，只能调整权益；非同一控制下或有对价需计入合并成本。</div>
+    </div>
+
+    <!-- 会计处理规则速查 -->
+    <div class="section">
+        <div class="section-title">会计处理规则 · 速查手册</div>
+        <div class="toggle-buttons">
+            <button class="toggle-btn active" id="btnRulesSame">🏢 同一控制下（第二节）</button>
+            <button class="toggle-btn" id="btnRulesNon">🌍 非同一控制下（第三节）</button>
+        </div>
+        <div id="rulesContainer"></div>
+    </div>
+
+    <!-- 第二节：同一控制下企业合并的会计处理 -->
+    <div class="section">
+        <div class="section-title">第二节 · 同一控制下企业合并的会计处理</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-4 · 发行股票作对价（吸收合并）</div>
+                <div class="case-body">
+                    <div class="case-desc">甲公司与乙公司为同一控制下的两个企业。2×21年1月初，甲公司发行每股面值10元的普通股80000股对乙公司进行吸收合并。乙公司净资产账面价值100万元。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_4)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">差额=100万−80万=20万→资本公积</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-5 · 发行股票作对价（控股合并）</div>
+                <div class="case-body">
+                    <div class="case-desc">同例1-4，假定甲公司取得乙公司100%股权（控股合并）。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_5)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">长投=100万，差额20万→资本公积。吸收vs控股借方科目不同。</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-6 · 支付资产作对价（吸收/控股）</div>
+                <div class="case-body">
+                    <div class="case-desc">A公司与B公司为甲公司的两个子公司。A用账面500万、公允580万的库存商品+100万银行存款实施合并。B净资产账面700万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_6)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">按账面价值结转，不确认资产转让收益。差额调整资本公积。</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-7 · 非100%控股的情形</div>
+                <div class="case-body">
+                    <div class="case-desc">同例1-6，假定A公司只取得B公司80%股份。长投=700万×80%=560万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_7)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">合并对价600万>份额560万，差额40万冲减资本公积。</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-8 · 吸收合并时合并费用</div>
+                <div class="case-body">
+                    <div class="case-desc">承例1-4，甲公司另支付审计评估费2万元、股票发行手续费1万元。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_8)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">审计费→管理费用；发行费→冲减资本公积。</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-9 · 控股合并时合并费用</div>
+                <div class="case-body">
+                    <div class="case-desc">承例1-5，合并费用处理同例1-8。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_9)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">同一控制下无论吸收/控股，直接费用均计入管理费用。</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-top:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-10 · 分步投资实现同一控制控股合并</div>
+                <div class="case-body">
+                    <div class="case-desc">甲公司2×20年7月以2500万取得乙30%（权益法核算，当时乙净资产账面6000万）。2×20年乙实现净利润1000万。2×21年1月再付6800万取得40%实现控制。合并日乙在最终控制方合并报表中净资产账面10000万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_10)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">长投=10000×70%=7000万。原股权不按公允重计量，差额调资本公积。</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-11 · 原股权为其他权益工具投资</div>
+                <div class="case-body">
+                    <div class="case-desc">同例1-10，原30%分类为以公允价值计量且变动计入其他综合收益的金融资产，年末公允2510万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_11)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">原金融资产转长投时，其他综合收益转留存收益（不影响损益）。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 第三节：非同一控制下企业合并的会计处理 -->
+    <div class="section">
+        <div class="section-title">第三节 · 非同一控制下企业合并的会计处理</div>
+        <!-- 合并成本计算 -->
+        <div style="font-weight:700;font-size:1.05rem;margin-bottom:1rem;color:#f1f5f9;">一、合并成本的确定</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:280px;">
+                <div class="case-header">例1-12 · 无合并费用</div>
+                <div class="case-body"><div class="case-desc">合并成本 = 库存商品公允600万 + 银行存款300万 = 900万元。<br>资产转让收益 = 600-500 = 100万元。</div></div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:280px;">
+                <div class="case-header">例1-13 · 有合并费用</div>
+                <div class="case-body"><div class="case-desc">评估费3万→管理费用。合并成本仍为900万。<br>对税前利润影响=100万-3万=97万元。</div></div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:280px;">
+                <div class="case-header">例1-14 · 或有对价</div>
+                <div class="case-body"><div class="case-desc">协议约定：合并后两年净利润均超500万→另付5%价款。<br>合并成本=900+900×5%=945万元。预计负债=45万。</div></div>
+            </div>
+        </div>
+        <div style="font-weight:700;font-size:1.05rem;margin-bottom:1rem;color:#f1f5f9;">二、合并商誉的确认</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-15 · 调整合并成本</div>
+                <div class="case-body">
+                    <div class="case-desc">同例1-12，购买日B可辨认净资产公允800万（固定资产增值100万→公允1000万）。合并成本900万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_15)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-16 · 合并成本>公允价值（吸收合并）</div>
+                <div class="case-body">
+                    <div class="case-desc">合并成本880万（公允580万+300万），B可辨认净资产公允800万。商誉=80万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_16)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">吸收合并个别报表确认商誉80万；控股合并个别报表不单独列示。</div>
+                </div>
+            </div>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;margin-bottom:1.5rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-17 · 合并成本<公允价值</div>
+                <div class="case-body">
+                    <div class="case-desc">发行600万股（面值1元、市价1.3元）+6万手续费。合并成本=780万，B可辨认净资产公允800万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_17)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">差额20万经复核后计入营业外收入（负商誉）。</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-18 · 递延所得税问题（免税合并）</div>
+                <div class="case-body">
+                    <div class="case-desc">发行700万股（面值1元、市价1.2元）。B净资产公允800万（账面700万，固定资产增值100万，税率25%）。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_18)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">递延所得税负债=100×25%=25万；商誉=40+25=65万。</div>
+                </div>
+            </div>
+        </div>
+        <div style="font-weight:700;font-size:1.05rem;margin-bottom:1rem;color:#f1f5f9;">三、分步投资实现非同一控制下控股合并</div>
+        <div style="display:flex;flex-wrap:wrap;gap:1rem;">
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-19 · 原投资为权益法核算的长期股权投资</div>
+                <div class="case-body">
+                    <div class="case-desc">2×20年7月以2500万取得乙20%（权益法）。2×20年乙净利润1500万，确认投资收益300万。2×21年1月再付6800万取得40%实现控制（非同控）。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_19)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">个别报表：原股权不调，初始成本=2800+6800=9600万。合并报表：原股权需按购买日公允重计量。</div>
+                </div>
+            </div>
+            <div class="case-card" style="flex:1;min-width:320px;">
+                <div class="case-header">例1-20 · 原投资为其他权益工具投资</div>
+                <div class="case-body">
+                    <div class="case-desc">同例1-19，原20%分类为以公允价值计量且变动计入其他综合收益的金融资产，年末公允2510万。</div>
+                    <button class="btn-code" onclick="typeWriter(this.nextElementSibling, entries_1_20)">▶ 查看分录</button>
+                    <div class="code-block"></div>
+                    <div class="error-tip" style="font-size:0.78rem;">转换时：其他综合收益10万→留存收益（盈余公积1万+未分配利润9万）。</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 投资方式对比 -->
+    <div class="section">
+        <div class="section-title">投资方式对比 · 一次投资 vs 分步投资</div>
+        <div class="toggle-buttons">
+            <button class="toggle-btn active" id="btnInvestSame">🏢 同一控制下</button>
+            <button class="toggle-btn" id="btnInvestNon">🌍 非同一控制下</button>
+        </div>
+        <div id="investContainer"></div>
+    </div>
+
+    <!-- 思维导图 -->
+    <div class="section">
+        <div class="section-title">知识架构 · 交互式思维导图</div>
+        <div class="mindmap-container"><div id="mindmapChart"></div></div>
+        <div class="error-tip">✨ 点击任意节点 → 显示易错/重要提示，辅助理解脉络。可拖拽、缩放。</div>
+    </div>
+
+    <!-- 关键参考表格 -->
+    <div class="section">
+        <div class="section-title">关键参考表格 · 资产负债表与账务处理</div>
+        <div class="toggle-buttons" style="margin-bottom:1.5rem;">
+            <button class="toggle-btn active" id="btnRefBS">📋 资产负债表</button>
+            <button class="toggle-btn" id="btnRefJE">📝 账务处理对比</button>
+            <button class="toggle-btn" id="btnRefCost">💰 合并成本计算</button>
+        </div>
+        <div id="refTableContainer"></div>
+    </div>
+
+    <div class="footer-note">※ 高级财务会计 · 企业合并会计 | 交互式教学网页 | 基于中国会计准则</div>
+</div>
+
+<script>
+// ========== 对比表数据 ==========
+const sameData = { title: "同一控制下企业合并（事项）", rows: [
+    ["合并对价计量基础","账面价值","不产生损益，按原账面转账"],
+    ["取得净资产/股权入账","最终控制方合并报表中账面价值份额","控股合并：长期股权投资按份额计量"],
+    ["差额处理","调整资本公积（股本溢价），不足冲留存收益","不确认商誉或负商誉"],
+    ["合并费用（审计、评估）","管理费用","发行债券/股票手续费冲减资本公积"],
+    ["是否确认商誉","❌ 不确认商誉","权益结合法思路"]
+]};
+const nonData = { title: "非同一控制下企业合并（购买交易）", rows: [
+    ["合并对价计量基础","公允价值","合并成本 = 付出对价公允价值"],
+    ["取得净资产/股权入账","可辨认净资产公允价值（吸收/新设）；控股合并按合并成本入账","商誉在吸收合并时单独确认"],
+    ["差额处理","合并成本＞份额→商誉；＜份额→营业外收入（经复核）","商誉后续减值测试不摊销"],
+    ["合并费用（审计、评估）","管理费用","发行费用冲减资本公积/债券初始成本"],
+    ["是否确认商誉","✅ 吸收/新设合并个别报表确认商誉；控股合并个别报表不单独列示商誉","控股合并商誉在合并报表体现"]
+]};
+function renderCompareTable(type) {
+    const d = type==="same" ? sameData : nonData;
+    let h = '<table class="comp-table"><thead><tr><th>对比项目</th><th>会计处理核心</th><th>关键说明</th></tr></thead><tbody>';
+    d.rows.forEach(r => { h += '<tr><td><strong>'+r[0]+'</strong></td><td>'+r[1]+'</td><td>'+(r[2]||"—")+'</td></tr>'; });
+    h += '</tbody></table>';
+    document.getElementById("compareTableContainer").innerHTML = h;
+}
+document.getElementById("btnSameControl").addEventListener("click",()=>{renderCompareTable("same");document.getElementById("btnSameControl").classList.add("active");document.getElementById("btnNonControl").classList.remove("active");});
+document.getElementById("btnNonControl").addEventListener("click",()=>{renderCompareTable("non");document.getElementById("btnNonControl").classList.add("active");document.getElementById("btnSameControl").classList.remove("active");});
+renderCompareTable("same");
+
+// ========== 会计规则速查 ==========
+const sameRulesData = [
+    {rule:"合并方取得的净资产或股权投资——按账面价值入账",detail:"对吸收合并和新设合并中取得的资产和负债，按照合并日被合并方有关资产、负债的<strong>账面价值</strong>计量；对控股合并中取得的长期股权投资，按照合并日享有的被合并方在最终控制方合并财务报表中<strong>所有者权益账面价值的份额</strong>作为其初始投资成本。"},
+    {rule:"合并方支付的合并对价——按账面价值转账",detail:"作为合并对价所付出的资产、发生或承担的负债，合并方按其<strong>账面价值</strong>结转；发行的股份按<strong>面值总额</strong>记录。不需要确认支付的合并对价的转让损益。"},
+    {rule:"股东权益的调整",detail:"取得的净资产或长期股权投资的账面价值与所支付的合并对价的账面价值之间如有差额，应当调整<strong>资本公积（股本溢价）</strong>；资本公积不足冲减的，调整减少<strong>留存收益</strong>。"},
+    {rule:"合并费用的处理",detail:"审计费用、评估费用、法律服务费用等各项直接相关费用，应当于发生时计入<strong>当期损益（管理费用）</strong>。发行债券/债务的手续费、佣金→计入初始计量金额；发行权益性证券的手续费、佣金→抵减溢价收入。"}
+];
+const nonRulesData = [
+    {rule:"购买方取得的可辨认净资产/长期股权投资",detail:"吸收/新设合并：取得的被购买方可辨认净资产按<strong>公允价值</strong>入账；控股合并：按所确定的<strong>合并成本</strong>作为长期股权投资的初始投资成本入账。"},
+    {rule:"购买方合并成本的确定",detail:"合并成本 = 购买日为取得控制权而付出的资产、发生的负债以及发行的权益性证券的<strong>公允价值</strong>。存在<strong>或有对价</strong>的，应在购买日将或有对价作为企业合并转移对价的一部分，将其公允价值计入合并成本。"},
+    {rule:"合并商誉的确认与计量",detail:"合并成本 > 取得的可辨认净资产公允价值份额的差额 → 确认为<strong>合并商誉</strong>（吸收/新设个别报表单独列示；控股合并仅在合并报表体现）。合并成本 < 份额 → 经复核后计入<strong>当期损益（营业外收入）</strong>。"},
+    {rule:"合并费用的处理",detail:"审计费用、评估费用、法律服务费用等→发生时计入<strong>当期损益（管理费用）</strong>。发行债券/债务的手续费、佣金→计入初始计量金额；发行权益性证券的手续费、佣金→抵减溢价收入。"},
+    {rule:"递延所得税的处理",detail:"免税合并下：确认的合并商誉<strong>不确认</strong>递延所得税负债；可辨认净资产公允价值与计税基础的差异要确认递延所得税，并<strong>调整合并商誉</strong>。"}
+];
+function renderRules(type) {
+    const d = type==="same" ? sameRulesData : nonRulesData;
+    const st = type==="same" ? "同一控制下企业合并 · 四项核心规则" : "非同一控制下企业合并 · 五项核心规则";
+    let h = '<div style="font-weight:600;font-size:1rem;margin-bottom:1.2rem;color:#f1f5f9;">'+st+'</div>';
+    d.forEach((item,i)=>{ h += '<div class="rule-card"><div class="rule-num">规则'+(i+1)+'：'+item.rule+'</div><div class="rule-detail">'+item.detail+'</div></div>'; });
+    document.getElementById("rulesContainer").innerHTML = h;
+}
+document.getElementById("btnRulesSame").addEventListener("click",()=>{renderRules("same");document.getElementById("btnRulesSame").classList.add("active");document.getElementById("btnRulesNon").classList.remove("active");});
+document.getElementById("btnRulesNon").addEventListener("click",()=>{renderRules("non");document.getElementById("btnRulesNon").classList.add("active");document.getElementById("btnRulesSame").classList.remove("active");});
+renderRules("same");
+
+// ========== 投资方式对比 ==========
+const investSameData = {
+    title:"同一控制下 · 一次投资 vs 分步投资",
+    once:{subtitle:"一次投资实现合并",items:[
+        {label:"合并日确定",detail:"一次性取得控制权之日即为合并日。",hl:false},
+        {label:"长期股权投资入账",detail:"按合并日被合并方净资产在<strong>最终控制方合并报表中账面价值份额</strong>入账。",hl:false},
+        {label:"合并对价处理",detail:"支付的合并对价按<strong>账面价值</strong>结转，不确认资产转让损益。",hl:false},
+        {label:"差额处理",detail:"长投入账价值与合并对价账面价值的差额→调整<strong>资本公积（股本溢价）</strong>；不足冲减的调整<strong>留存收益</strong>。",hl:true}
+    ]},
+    steps:{subtitle:"分步投资实现合并（非一揽子交易）",items:[
+        {label:"股权交易日 vs 合并日",detail:"多次交易中每次取得股权之日为<strong>股权交易日</strong>；取得控制权之日为<strong>合并日</strong>。两者通常不同。",hl:true},
+        {label:"合并日长期股权投资入账",detail:"按合并日被合并方净资产在最终控制方合并报表中<strong>账面价值份额</strong>入账（与一次投资相同）。",hl:false},
+        {label:"原股权投资处理",detail:"原持有的股权投资（权益法/金融资产）在合并日<strong>不按公允价值重新计量</strong>，保持原账面价值。",hl:true},
+        {label:"新增投资处理",detail:"新增投资支付的对价按<strong>账面价值</strong>结转。",hl:false},
+        {label:"差额处理",detail:"（原股权投资账面价值 + 新增对价账面价值）与合并日应享有份额的差额→调整<strong>资本公积/留存收益</strong>。",hl:true},
+        {label:"合并费用",detail:"审计、评估等直接费用→计入<strong>管理费用</strong>；发行证券手续费→冲减资本公积。",hl:false}
+    ]}
+};
+const investNonData = {
+    title:"非同一控制下 · 一次投资 vs 分步投资",
+    once:{subtitle:"一次投资实现合并（购买法）",items:[
+        {label:"购买日确定",detail:"一次性取得控制权之日即为购买日。须满足<strong>控制权转移五项条件</strong>。",hl:false},
+        {label:"合并成本",detail:"合并成本=购买日为取得控制权而付出资产、承担负债及发行权益性证券的<strong>公允价值</strong>之和。含或有对价公允价值。",hl:false},
+        {label:"吸收/新设合并",detail:"取得可辨认净资产按<strong>公允价值</strong>入账。合并成本＞公允价值份额→确认<strong>商誉</strong>；＜份额→<strong>营业外收入</strong>（经复核）。",hl:true},
+        {label:"控股合并",detail:"个别报表：长投按<strong>合并成本</strong>入账（内含商誉不单独列示）。合并报表：商誉单独列示。",hl:true},
+        {label:"合并费用",detail:"审计、评估等直接费用→计入<strong>管理费用</strong>；发行证券手续费→冲减溢价/计入债务成本。",hl:false}
+    ]},
+    steps:{subtitle:"分步投资实现合并（多次交易取得控制权）",items:[
+        {label:"购买日确定",detail:"以最后一次取得股权并<strong>获得控制权</strong>之日为购买日。前述交易日为股权交易日。",hl:true},
+        {label:"个别报表·原股权投资",detail:"原持有的股权投资（权益法/金融资产）账面价值<strong>保持不变</strong>，不按公允价值重新计量，不追溯调整。",hl:true},
+        {label:"个别报表·新增投资",detail:"新增投资按<strong>支付对价的公允价值</strong>作为初始投资成本。",hl:false},
+        {label:"个别报表·初始投资成本",detail:"初始投资成本=原股权投资账面价值+新增投资成本。",hl:false},
+        {label:"合并报表·原股权重计量",detail:"合并报表层面：原持有的股权按购买日<strong>公允价值重新计量</strong>，公允价值与账面价值的差额计入<strong>投资收益</strong>。",hl:true},
+        {label:"合并报表·合并成本",detail:"合并成本=原股权购买日公允价值+新增投资成本。据此重新计算商誉。",hl:true},
+        {label:"合并报表·商誉",detail:"商誉=合并成本−购买日可辨认净资产公允价值份额。与原已确认商誉（如有）分别计算。",hl:false}
+    ]}
+};
+function renderInvestCompare(type) {
+    const d = type==="same" ? investSameData : investNonData;
+    let h = '<div style="font-weight:600;font-size:1rem;margin-bottom:1.2rem;color:#f1f5f9;">'+d.title+'</div>';
+    h += '<div style="display:flex;flex-wrap:wrap;gap:1.8rem;">';
+    [{data:d.once,bc:"#22d3ee"},{data:d.steps,bc:"#f59e0b"}].forEach(col=>{
+        h += '<div style="flex:1;min-width:320px;background:var(--bg-elevated);border:1px solid '+col.bc+'33;border-radius:0.8rem;overflow:hidden;">';
+        h += '<div style="background:'+col.bc+'0d;padding:0.9rem 1.3rem;border-bottom:1px solid '+col.bc+'22;font-weight:700;font-size:0.95rem;color:#f1f5f9;">'+col.data.subtitle+'</div>';
+        h += '<div style="padding:0.6rem 1.3rem 1rem;">';
+        col.data.items.forEach(item=>{
+            const hs = item.hl ? 'border-left:3px solid '+col.bc+';background:'+col.bc+'08;' : '';
+            h += '<div style="padding:0.7rem 0.8rem;margin-bottom:0.5rem;border-radius:0 0.4rem 0.4rem 0;'+hs+'">';
+            h += '<div style="font-weight:700;color:var(--text-primary);font-size:0.85rem;margin-bottom:0.25rem;">📌 '+item.label+'</div>';
+            h += '<div style="color:var(--text-secondary);font-size:0.82rem;line-height:1.5;">'+item.detail+'</div></div>';
+        });
+        h += '</div></div>';
+    });
+    h += '</div>';
+    h += type==="same"
+        ? '<div class="error-tip" style="margin-top:1.2rem;">🔑 核心区别：同一控制下一次投资与分步投资的<strong>长投入账价值相同</strong>（均为最终控制方账面份额），且均<strong>不确认损益</strong>。区别在于分步投资需要将原股权投资与新增对价合并计算差额调整资本公积。</div>'
+        : '<div class="error-tip" style="margin-top:1.2rem;">🔑 核心区别：非同一控制下一次投资仅需按合并成本入账；分步投资在<strong>个别报表</strong>中原股权投资不调，但<strong>合并报表</strong>层面原股权投资必须按公允价值重新计量并确认投资收益，这是最常考、最易错的差异点。</div>';
+    document.getElementById("investContainer").innerHTML = h;
+}
+document.getElementById("btnInvestSame").addEventListener("click",()=>{renderInvestCompare("same");document.getElementById("btnInvestSame").classList.add("active");document.getElementById("btnInvestNon").classList.remove("active");});
+document.getElementById("btnInvestNon").addEventListener("click",()=>{renderInvestCompare("non");document.getElementById("btnInvestNon").classList.add("active");document.getElementById("btnInvestSame").classList.remove("active");});
+renderInvestCompare("same");
+
+// ========== 思维导图 ==========
+let mindChart = null;
+function initMindmap() {
+    const cd = document.getElementById("mindmapChart");
+    mindChart = echarts.init(cd, null, {backgroundColor:"transparent"});
+    const treeData = {name:"企业合并会计",children:[
+        {name:"按控制方分类",children:[
+            {name:"同一控制下合并",children:[{name:"账面价值计量"},{name:"差额→资本公积/留存收益"},{name:"合并事项(非交易)"}]},
+            {name:"非同一控制下合并",children:[{name:"公允价值计量"},{name:"合并成本 vs 份额"},{name:"确认商誉/营业外收入"}]}
+        ]},
+        {name:"按法律形式",children:[
+            {name:"吸收合并",children:[{name:"被并方注销,取得净资产"}]},
+            {name:"新设合并",children:[{name:"新设公司,原主体消失"}]},
+            {name:"控股合并",children:[{name:"形成母子关系，长期股权投资"}]}
+        ]},
+        {name:"按投资方式",children:[
+            {name:"一次投资实现",children:[{name:"同一控制:账面+资公"},{name:"非同一控制:公允+商誉"}]},
+            {name:"分步投资实现",children:[{name:"同一控制:原股不调+资公"},{name:"非同一:合并报表公允重计量+投收"}]}
+        ]},
+        {name:"核心会计处理",children:[
+            {name:"合并日确定",children:[{name:"控制权转移五项条件"}]},
+            {name:"合并对价形式",children:[{name:"资产/发行股份/承担债务"}]},
+            {name:"合并费用归属",children:[{name:"管理费用/冲减溢价"}]}
+        ]}
+    ]};
+    const opt = {tooltip:{trigger:"item",formatter:"{b}"},series:[{type:"tree",data:[treeData],top:"5%",left:"8%",bottom:"5%",right:"8%",symbolSize:14,nodePadding:24,orient:"LR",initialTreeDepth:2,roam:true,expandAndCollapse:true,symbol:"roundRect",itemStyle:{color:"#111827",borderColor:"#22d3ee",borderWidth:1.5,shadowBlur:8,shadowColor:"rgba(34,211,238,0.25)"},label:{position:"left",verticalAlign:"middle",align:"right",fontSize:12,fontWeight:"500",color:"#cbd5e1",fontFamily:"'Inter','Noto Sans SC',sans-serif"},leaves:{label:{position:"right",align:"left"},itemStyle:{borderColor:"#f59e0b",shadowColor:"rgba(245,158,11,0.2)"}},lineStyle:{color:"rgba(34,211,238,0.35)",width:1.5,curveness:0.6}}]};
+    mindChart.setOption(opt);
+    mindChart.on("click",{seriesIndex:0,dataType:"node"},function(p){
+        let n=p.name,msg="";
+        if(n.includes("同一控制")&&n.includes("合并")) msg="📌 易错：合并对价与净资产差额永不计入损益";
+        else if(n.includes("非同一控制")&&n.includes("合并")) msg="⚖️ 合并成本以公允价值计量，商誉后续减值测试不摊销";
+        else if(n.includes("账面价值")) msg="同一控制下始终按账面价值计量，不产生损益";
+        else if(n.includes("公允价值计量")) msg="非同一控制下以购买法核算，按公允价值计量";
+        else if(n.includes("吸收合并")) msg="被合并方注销，合并方取得各项资产和负债";
+        else if(n.includes("控股合并")) msg="形成母子关系，长期股权投资按合并成本入账";
+        else if(n.includes("一次投资")) msg="一次性取得控制权，处理相对简单";
+        else if(n.includes("分步投资")) msg="多次交易实现合并，需区分个别报表与合并报表处理";
+        else if(n.includes("合并费用")) msg="审计评估等直接费用均计入管理费用，不论同一还是非同一控制";
+        else msg="点击查看更多信息";
+        document.querySelector(".mindmap-container").nextElementSibling ? 
+            document.querySelector(".mindmap-container").nextElementSibling.innerHTML = "💡 "+msg : null;
+    });
+}
+window.addEventListener("resize",()=>{if(mindChart) mindChart.resize();});
+initMindmap();
+
+// ========== 参考表格 ==========
+function buildBSTable(rows) {
+    let t = '<table class="comp-table" style="font-size:0.82rem;"><thead><tr><th>资产</th><th>期末余额(万元)</th><th>负债和所有者权益</th><th>期末余额(万元)</th></tr></thead><tbody>';
+    rows.forEach(r=>{let cls=(r[0]&&(r[0].includes("合计")||r[0].includes("总计")))?" style=\"font-weight:700;border-top:1px solid rgba(255,255,255,0.1);\"":"";t+='<tr'+cls+'><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>';});
+    t+='</tbody></table>';return t;
+}
+function renderRefTable(type) {
+    let h = "";
+    if(type==="bs"){
+        h='<div style="display:flex;flex-wrap:wrap;gap:1.5rem;">';
+        h+='<div style="flex:1;min-width:320px;"><div style="font-weight:700;color:#f1f5f9;margin-bottom:0.5rem;">表1-3 甲公司资产负债表 2×20.12.31</div>';
+        h+=buildBSTable([["流动资产","","流动负债",""],["  货币资金","100","  应付账款等","100"],["  应收票据及应收账款","50","流动负债合计","100"],["  存货","35","非流动负债","160"],["流动资产合计","185","负债合计","260"],["非流动资产","","所有者权益",""],["  固定资产","340","  股本","100"],["  无形资产","8","  资本公积","40"],["非流动资产合计","348","  留存收益","88"],["","","所有者权益合计","228"],["资产总计","533","负债和所有者权益总计","533"]]);
+        h+='</div>';
+        h+='<div style="flex:1;min-width:320px;"><div style="font-weight:700;color:#f1f5f9;margin-bottom:0.5rem;">表1-4 乙公司资产负债表 2×20.12.31</div>';
+        h+=buildBSTable([["流动资产","","流动负债",""],["  货币资金","60","  短期借款","8"],["  应收账款等","15","  应付账款等","30"],["  存货","25","  其他应付款","12"],["流动资产合计","100","流动负债合计","50"],["非流动资产","","非流动负债",""],["  固定资产","200","  长期借款","150"],["非流动资产合计","200","负债合计","200"],["","","所有者权益",""],["","","  股本","60"],["","","  资本公积","10"],["","","  留存收益","30"],["","","所有者权益合计","100"],["资产总计","300","负债和所有者权益总计","300"]]);
+        h+='</div></div>';
+        h+='<div style="margin-top:1.2rem;"><div style="font-weight:700;color:#f1f5f9;margin-bottom:0.5rem;">表1-5 甲公司合并后资产负债表（吸收合并后）</div>';
+        h+=buildBSTable([["流动资产","","流动负债",""],["  货币资金","160","  短期借款","8"],["  应收票据及应收账款","20","  应付账款等","30"],["  存货","60","  其他应付款","12"],["流动资产合计","240","流动负债合计","50"],["非流动资产","","非流动负债",""],["  固定资产","540","  长期借款","150"],["  无形资产","8","负债合计","200"],["非流动资产合计","548","所有者权益",""],["","","  股本","240"],["","","  资本公积","15"],["","","  留存收益","73"],["","","所有者权益合计","328"],["资产总计","788","负债和所有者权益总计","788"]]);
+        h+='</div>';
+    } else if(type==="je"){
+        h='<div style="font-weight:700;color:#f1f5f9;margin-bottom:0.8rem;">表1-2 A公司合并日确认合并事项的账务处理（同一控制）</div>';
+        h+='<table class="comp-table"><thead><tr><th>会计科目</th><th>吸收合并（元）</th><th>控股合并（元）</th></tr></thead><tbody>';
+        h+='<tr><td>借：原材料等</td><td>2,000,000</td><td></td></tr>';
+        h+='<tr><td>借：固定资产</td><td>9,000,000</td><td></td></tr>';
+        h+='<tr><td>借：长期股权投资</td><td></td><td>7,000,000</td></tr>';
+        h+='<tr><td>贷：应付账款等</td><td>4,000,000</td><td></td></tr>';
+        h+='<tr><td>贷：库存商品</td><td>5,000,000</td><td>5,000,000</td></tr>';
+        h+='<tr><td>贷：银行存款</td><td>1,000,000</td><td>1,000,000</td></tr>';
+        h+='<tr><td>贷：资本公积</td><td>1,000,000</td><td>1,000,000</td></tr>';
+        h+='</tbody></table>';
+        h+='<div class="error-tip">⚠️ 同一控制下，吸收合并和控股合并的借方科目不同（吸收→各项资产；控股→长期股权投资），但合并对价和差额处理相同。差额均调整资本公积，不确认损益。</div>';
+    } else if(type==="cost"){
+        h='<div style="display:flex;flex-wrap:wrap;gap:1.2rem;">';
+        h+='<div class="case-card" style="flex:1;min-width:280px;"><div class="case-header">例1-12 · 无合并费用</div><div class="case-body" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6;"><strong>合并成本</strong>=库存商品公允价值600万+银行存款300万=<span style="color:var(--accent-cyan);">900万元</span><br><strong>资产转让收益</strong>=600万-500万=100万元<br><strong>长期股权投资</strong>（控股）=900万元</div></div>';
+        h+='<div class="case-card" style="flex:1;min-width:280px;"><div class="case-header">例1-13 · 有合并费用</div><div class="case-body" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6;">评估费用3万元→<strong>管理费用</strong><br>合并成本仍为<strong>900万元</strong><br>对税前利润影响=100万（转让收益）-3万（费用）=<span style="color:var(--accent-cyan);">97万元</span></div></div>';
+        h+='<div class="case-card" style="flex:1;min-width:280px;"><div class="case-header">例1-14 · 或有对价</div><div class="case-body" style="font-size:0.9rem;color:var(--text-secondary);line-height:1.6;">协议约定：合并后两年净利润均超500万→另付5%价款<br>合并成本=900万+900万×5%=<span style="color:var(--accent-cyan);">945万元</span><br>预计负债=45万元</div></div>';
+        h+='</div>';
+        h+='<div class="error-tip" style="margin-top:1rem;">🔑 非同一控制下合并成本三要素：①付出对价的公允价值 ②或有对价的公允价值 ③合并费用<strong>不计入</strong>合并成本（费用化）。</div>';
+    }
+    document.getElementById("refTableContainer").innerHTML=h;
+}
+document.getElementById("btnRefBS").addEventListener("click",()=>{renderRefTable("bs");setRefActive("btnRefBS");});
+document.getElementById("btnRefJE").addEventListener("click",()=>{renderRefTable("je");setRefActive("btnRefJE");});
+document.getElementById("btnRefCost").addEventListener("click",()=>{renderRefTable("cost");setRefActive("btnRefCost");});
+function setRefActive(id){["btnRefBS","btnRefJE","btnRefCost"].forEach(b=>{document.getElementById(b).classList.toggle("active",b===id);});}
+renderRefTable("bs");
+
+// ========== 分录数据 ==========
+const entries_1_4 = [
+"【同一控制·吸收合并·发行股票】",
+"乙公司净资产账面价值 = 100万元",
+"发行股票面值总额 = 80,000×10 = 80万元",
+"差额 = 100万 - 80万 = 20万 → 资本公积",
+"",
+"借：库存现金等货币资金　　　 600,000",
+"　　应收账款等　　　　　　　 150,000",
+"　　库存商品等存货　　　　　 250,000",
+"　　固定资产　　　　　　　　 2,000,000",
+"　贷：短期借款　　　　　　　  80,000",
+"　　　应付账款等　　　　　　 300,000",
+"　　　其他应付款　　　　　　 120,000",
+"　　　长期借款　　　　　　　 150,000",
+"　　　股本（80,000×10）　　 800,000",
+"　　　资本公积——股本溢价 　 200,000"
+];
+const entries_1_5 = [
+"【同一控制·控股合并·100%】",
+"长投 = 享有的乙净资产份额 = 100万元",
+"",
+"借：长期股权投资　　　 1,000,000",
+"　贷：股本　　　　　　　 800,000",
+"　　　资本公积——股本溢价 200,000"
+];
+const entries_1_6 = [
+"【同一控制·吸收合并·支付资产】",
+"取得B净资产账面 = 700万元",
+"合并对价账面 = 500万 + 100万 = 600万元",
+"差额 = 100万 → 资本公积（贷差）",
+"",
+"借：原材料等　　　　　 2,000,000",
+"　　固定资产　　　　　 9,000,000",
+"　贷：应付账款等　　　 4,000,000",
+"　　　库存商品　　　　 5,000,000  （账面价值！）",
+"　　　银行存款　　　　 1,000,000",
+"　　　资本公积　　　　 1,000,000",
+"",
+"注：即使公允价值580万>账面500万，不确认转让收益！"
+];
+const entries_1_7 = [
+"【同一控制·80%控股】",
+"长投 = 700万×80% = 560万元",
+"合并对价账面 = 600万元",
+"差额 = 560-600 = -40万 → 冲减资本公积",
+"",
+"借：长期股权投资　　　 5,600,000",
+"　　资本公积　　　　　   400,000  (差额冲减)",
+"　贷：库存商品　　　　 5,000,000",
+"　　　银行存款　　　　 1,000,000",
+"",
+"注：资本公积不足冲减时，依次冲减留存收益。"
+];
+const entries_1_8 = [
+"【同一控制·吸收合并·合并费用】",
+"审计评估费2万→管理费用",
+"股票发行手续费1万→冲减资本公积",
+"",
+"借：管理费用　　　　　  20,000",
+"　贷：银行存款　　　　　20,000",
+"",
+"借：资本公积　　　　　  10,000",
+"　贷：银行存款　　　　　10,000"
+];
+const entries_1_9 = [
+"【同一控制·控股合并·合并费用】",
+"处理同吸收合并：",
+"审计评估费→管理费用",
+"发行手续费→冲减资本公积",
+"",
+"借：管理费用　　　　　  20,000",
+"　贷：银行存款　　　　　20,000",
+"",
+"借：资本公积　　　　　  10,000",
+"　贷：银行存款　　　　　10,000",
+"",
+"注：同一控制下无论吸收/控股，直接费用均费用化。"
+];
+const entries_1_10 = [
+"【同一控制·分步投资实现控股合并】",
+"2×20年7月：取得30%股权（权益法）",
+"借：长期股权投资——投资成本 25,000,000",
+"　贷：银行存款　　　　　　 25,000,000",
+"",
+"2×20年末：确认投资收益（1000万×30%）",
+"借：长期股权投资——损益调整  3,000,000",
+"　贷：投资收益　　　　　　　 3,000,000",
+"",
+"2×21年1月：追加投资40%，实现控制",
+"合并日长投 = 10000万×70% = 7000万元",
+"原股权账面 = 2500+300 = 2800万元",
+"新增对价 = 6800万元",
+"差额 = 7000-(2800+6800)= -2600万→冲减资本公积",
+"",
+"借：长期股权投资　　　　　 70,000,000",
+"　　资本公积　　　　　　　 26,000,000",
+"　贷：长期股权投资——投资成本 25,000,000",
+"　　　长期股权投资——损益调整  3,000,000",
+"　　　银行存款　　　　　　 68,000,000"
+];
+const entries_1_11 = [
+"【同一控制·分步投资·原为其他权益工具投资】",
+"2×20年7月：取得30%股权",
+"借：其他权益工具投资——成本 25,000,000",
+"　贷：银行存款　　　　　　 25,000,000",
+"",
+"2×20年末：公允价值变动（2510-2500=10万）",
+"借：其他权益工具投资——公允价值变动 100,000",
+"　贷：其他综合收益　　　　　　　　 100,000",
+"",
+"2×21年1月：追加投资40%实现控制",
+"合并日长投 = 10000万×70% = 7000万元",
+"原金融资产账面 = 2510万元",
+"转让原金融资产（视同处置）：",
+"",
+"借：长期股权投资　　　　　 70,000,000",
+"　　资本公积　　　　　　　   500,000",
+"　贷：其他权益工具投资——成本 25,000,000",
+"　　　其他权益工具投资——公允价值变动 100,000",
+"　　　银行存款　　　　　　 68,000,000",
+"",
+"借：其他综合收益　　　　　 100,000",
+"　贷：盈余公积　　　　　　  10,000",
+"　　　利润分配——未分配利润  90,000"
+];
+const entries_1_15 = [
+"【非同一控制·吸收合并·调整合并成本】",
+"B可辨认净资产公允 = 800万元",
+"其中：固定资产账面900万，公允1000万（增值100万）",
+"合并成本 = 900万元",
+"商誉 = 900万 - 800万 = 100万元",
+"",
+"借：原材料等　　　　　 2,000,000",
+"　　固定资产　　　　　10,000,000  (公允1000万！)",
+"　　商誉　　　　　　　 1,000,000",
+"　贷：应付账款等　　　 4,000,000",
+"　　　主营业务收入　　 6,000,000  (公允600万)",
+"　　　银行存款　　　　 3,000,000",
+"",
+"借：主营业务成本　　　 5,000,000  (账面500万)",
+"　贷：库存商品　　　　 5,000,000"
+];
+const entries_1_16 = [
+"【非同一控制·吸收合并·确认商誉】",
+"合并成本 = 580万(公允) + 300万 = 880万元",
+"取得净资产公允价值 = 800万元",
+"商誉 = 880万 - 800万 = 80万元",
+"",
+"借：原材料等　　　　　 2,000,000",
+"　　固定资产　　　　　10,000,000",
+"　　商誉　　　　　　　　 800,000",
+"　贷：应付账款等　　　 4,000,000",
+"　　　主营业务收入　　 5,800,000",
+"　　　银行存款　　　　 3,000,000"
+];
+const entries_1_17 = [
+"【非同一控制·吸收合并·负商誉】",
+"发行600万股（面值1元，市价1.3元）",
+"合并成本 = 600万×1.3 = 780万元",
+"取得净资产公允 = 800万元",
+"差额 = 800-780 = 20万→营业外收入",
+"",
+"借：原材料等　　　　　 2,000,000",
+"　　固定资产　　　　　10,000,000",
+"　贷：应付账款等　　　 4,000,000",
+"　　　股本　　　　　　 6,000,000",
+"　　　资本公积——股本溢价 1,740,000",
+"　　　银行存款　　　　　  60,000",
+"　　　营业外收入　　　　 200,000",
+"",
+"注：手续费6万冲减资本公积。"
+];
+const entries_1_18 = [
+"【非同一控制·免税合并·递延所得税】",
+"发行700万股（面值1元，市价1.2元）",
+"合并成本 = 700万×1.2 = 840万元",
+"B净资产公允=800万，账面=700万",
+"固定资产增值100万→应纳税暂时性差异",
+"递延所得税负债 = 100万×25% = 25万",
+"商誉 = 840-(800-25)=65万 或 (840-800)+25=65万",
+"",
+"借：原材料等　　　　　 2,000,000",
+"　　固定资产　　　　　10,000,000",
+"　　商誉　　　　　　　　 650,000",
+"　贷：应付账款等　　　 4,000,000",
+"　　　股本　　　　　　 7,000,000",
+"　　　资本公积　　　　 1,400,000",
+"　　　递延所得税负债　　 250,000",
+"",
+"注：商誉本身不确认递延所得税；",
+"资产公允增值→确认递延所得税→调整商誉。"
+];
+const entries_1_19 = [
+"【非同一控制·分步投资·原权益法→成本法】",
+"【个别报表层面】",
+"2×20年7月：取得20%股权",
+"借：长期股权投资——投资成本 25,000,000",
+"　贷：银行存款　　　　　　 25,000,000",
+"",
+"2×20年末：确认投资收益（1500万×20%）",
+"借：长期股权投资——损益调整  3,000,000",
+"　贷：投资收益　　　　　　　 3,000,000",
+"",
+"2×21年1月：追加投资40%实现控制",
+"借：长期股权投资　　　　　 68,000,000",
+"　贷：银行存款　　　　　　 68,000,000",
+"",
+"权益法转成本法：",
+"借：长期股权投资　　　　　 28,000,000",
+"　贷：长期股权投资——投资成本 25,000,000",
+"　　　长期股权投资——损益调整  3,000,000",
+"",
+"个别报表初始成本 = 2800+6800 = 9600万",
+"",
+"【合并报表层面（需额外处理）】",
+"原20%股权需按购买日公允价值重新计量",
+"差额计入投资收益；商誉重新计算。"
+];
+const entries_1_20 = [
+"【非同一控制·分步投资·原为其他权益工具投资】",
+"2×20年7月：取得20%股权（分类为FVOCI）",
+"借：其他权益工具投资——成本 25,000,000",
+"　贷：银行存款　　　　　　 25,000,000",
+"",
+"2×20年末：公允价值变动（2510-2500=10万）",
+"借：其他权益工具投资——公允价值变动 100,000",
+"　贷：其他综合收益　　　　　　　　 100,000",
+"",
+"2×21年1月：追加投资40%实现控制",
+"借：长期股权投资　　　　　 68,000,000",
+"　贷：银行存款　　　　　　 68,000,000",
+"",
+"原金融资产转长投：",
+"借：长期股权投资　　　　　 25,100,000",
+"　贷：其他权益工具投资——成本 25,000,000",
+"　　　其他权益工具投资——公允价值变动 100,000",
+"",
+"其他综合收益重分类（不影响损益！）：",
+"借：其他综合收益　　　　　 100,000",
+"　贷：盈余公积　　　　　　  10,000",
+"　　　利润分配——未分配利润  90,000"
+];
+
+// ========== 打字机动画 ==========
+function typeWriter(container, lines, speed) {
+    speed = speed || 18;
+    container.innerHTML = "";
+    let li = 0, ci = 0, cur = null;
+    function step() {
+        if (li >= lines.length) return;
+        if (!cur) { cur = document.createElement("div"); cur.className = "typewriter-line"; container.appendChild(cur); container.scrollTop = container.scrollHeight; }
+        if (ci < lines[li].length) { cur.textContent += lines[li].charAt(ci); ci++; setTimeout(step, speed); }
+        else { li++; ci = 0; cur = null; setTimeout(step, speed); }
+    }
+    step();
+}
+</script>
+</body>
+</html>
